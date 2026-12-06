@@ -26,7 +26,7 @@ public:
 		if (!IsPrepared())
 			return false;
 		if (!runtime.ResolveGameServer() || !runtime.CreateVCalls() ||
-		    !runtime.HookDirector() || !runtime.BindHLTV() ||
+		    !runtime.HookGameInterfaces() || !runtime.BindHLTV() ||
 		    !runtime.HookSteamLogOff() || !runtime.EnableDetours()) {
 			Stop(runtime);
 			return false;

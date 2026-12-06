@@ -29,6 +29,14 @@ acceder a la interfaz de cvars del motor. Confirma que el servidor arrancó con
 - **Ciclo de vida.** Corrige fugas durante la hibernación y problemas de transición de mapa.
   Controla la sesión Steam de HLTV para conservar la del servidor de juego al cerrar SourceTV.
 
+## Retraso al cambiar de capítulo
+
+Con `tv_delaymapchange 1` y `tv_delay` mayor que cero, el mapa actual sigue activo hasta
+que la emisión alcanza el tick en que el juego pidió el cambio. Una emisión detenida tiene
+un plazo máximo de `tv_delay` más cinco segundos desde la solicitud. El valor predeterminado
+`tv_delaymapchange 0` deja que el juego cambie de capítulo en cuanto lo solicita. Los comandos
+directos `map` y `changelevel` de la consola del servidor pueden cambiar el mapa de inmediato.
+
 ## Dependencias en ejecución
 
 BinTools permite construir llamadas a funciones del motor. Cuando se retira BinTools, Support

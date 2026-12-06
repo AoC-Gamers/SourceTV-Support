@@ -20,6 +20,9 @@
   admite listas de edicts desordenadas. La retención de frames acota entradas
   extremas y los mensajes de daño omiten los valores que exceden su formato.
 
+- **Cambio de capítulo.** `tv_delaymapchange 1` espera a que SourceTV alcance
+  el punto en que el juego pidió cargar el siguiente capítulo.
+
 - **Carga.** Un fallo de arranque retira los hooks y bindings adquiridos.
   La biblioteca se anuncia tras activar las correcciones, y los reinicios
   de Steam sustituyen el hook de `LogOff` por el del contexto vigente.

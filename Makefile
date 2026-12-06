@@ -162,8 +162,8 @@ test-vsp: $(if $(filter 1,$(COVERAGE_BUILD)),build-coverage-linux,build-exts-lin
 	    > "$$output/stdout.txt" 2> "$$output/stderr.txt" || { cat "$$output/"{stdout,stderr}.txt; exit 1; }; \
 	  cat "$$output/"{stdout,stderr}.txt; \
 	  test "$$(grep -Fxc '[STVS] VSP setup failed: engine factory did not provide VEngineCvar007.' "$$output/stderr.txt")" = 3; \
-	  test "$$(grep -Fxc '[STVS] VSP early setup complete: 0 of 24 cvars available (24 missing). Exiting as intended.' "$$output/stdout.txt")" = 1; \
-	  test "$$(grep -Fxc '[STVS] VSP early setup complete: 3 of 24 cvars available (21 missing). Exiting as intended.' "$$output/stdout.txt")" = 2
+	  test "$$(grep -Fxc '[STVS] VSP early setup complete: 0 of 25 cvars available (25 missing). Exiting as intended.' "$$output/stdout.txt")" = 1; \
+	  test "$$(grep -Fxc '[STVS] VSP early setup complete: 4 of 25 cvars available (21 missing). Exiting as intended.' "$$output/stdout.txt")" = 2
 
 COVERAGE_PYTHON ?= $(PYTHON)
 GCOV ?= gcov

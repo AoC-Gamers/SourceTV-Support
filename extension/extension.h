@@ -13,6 +13,9 @@
 
 #include <cstdlib>
 #include <cstdio>
+#include <chrono>
+#include <optional>
+#include <string>
 
 //#define TV_RELAYTEST
 
@@ -65,6 +68,13 @@ class SMExtension :
 {
 private:
 	struct RuntimeOperations;
+	struct MapChange {
+		std::string map;
+		std::optional<std::string> landmark;
+		int spawnCount;
+		int lastTick;
+		std::chrono::steady_clock::time_point deadline;
+	};
 	bool Load(char* error, size_t maxlength);
 	void Unload();
 	bool SetupFromGameConfig(IGameConfig* gc, char* error, int maxlength);
@@ -78,14 +88,21 @@ private:
 	bool BindHLTVServer(IHLTVServer* server, char* error, size_t maxlength);
 	void RepairHLTVServer(IHLTVServer* server);
 	bool BindSteamLogOff(char* error, size_t maxlength);
+	bool HookMapChange(char* error, size_t maxlength);
+	void Handler_ChangeLevel(const char* map, const char* landmark);
+	static void OnMapChangeFrame(bool simulating);
+	void ResumeMapChange();
 	void FailRuntime();
 
 	sourcetv::RuntimeLifecycle m_Lifecycle;
 	char m_LifecycleError[256]{};
 	int m_DirectorHook = 0;
 	int m_LogOffHook = 0;
+	int m_MapChangeHook = 0;
+	SourceMod::GAME_FRAME_HOOK m_MapChangeFrameHook = nullptr;
+	std::optional<MapChange> m_MapChange;
 	ke::RefPtr<ke::SharedLib> m_SteamModule;
-	sourcetv::RuntimeResources<11> m_Resources;
+	sourcetv::RuntimeResources<13> m_Resources;
 	sourcetv::RuntimeResources<7> m_HLTVHooks;
 	sourcetv::RuntimeResources<1> m_SteamHooks;
 

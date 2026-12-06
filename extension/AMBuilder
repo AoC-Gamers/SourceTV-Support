@@ -8,6 +8,7 @@ project.sources += [
   'demo/demo_tables.cpp',
   'core/sdk_lifecycle.cpp',
   'hooks/detours.cpp',
+  'hooks/map_change.cpp',
   'hooks/runtime_hooks.cpp',
   'hooks/transmission.cpp',
   'engine/wrappers.cpp',

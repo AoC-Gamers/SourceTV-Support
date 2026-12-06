@@ -101,12 +101,12 @@ struct SMExtension::RuntimeOperations {
 		return false;
 	}
 
-	bool HookDirector()
+	bool HookGameInterfaces()
 	{
 		const int hook = SH_ADD_HOOK(IHLTVDirector, SetHLTVServer, hltvdirector,
 			SH_MEMBER(&owner, &SMExtension::Handler_CHLTVDirector_SetHLTVServer), true);
 		if (owner.m_Resources.Take<RemoveHook>(owner.m_DirectorHook, hook))
-			return true;
+			return owner.HookMapChange(error, maxlength);
 		ke::SafeStrcpy(error, maxlength, "Unable to hook IHLTVDirector::SetHLTVServer");
 		return false;
 	}
@@ -131,7 +131,11 @@ struct SMExtension::RuntimeOperations {
 
 	void UnhookSteam() { owner.m_SteamHooks.Reset(); }
 	void UnhookHLTV() { owner.m_HLTVHooks.Reset(); }
-	void ReleaseResources() { owner.m_Resources.Reset(); }
+	void ReleaseResources()
+	{
+		owner.ResumeMapChange();
+		owner.m_Resources.Reset();
+	}
 	void ClearBindings()
 	{
 		owner.ClearDetourTrampolines();

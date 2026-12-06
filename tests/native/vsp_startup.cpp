@@ -75,9 +75,10 @@ int main(int argc, char** argv)
 		ConVar enable("tv_enable", "0", FCVAR_DEVELOPMENTONLY | FCVAR_ARCHIVE);
 		ConVar rate("tv_snapshotrate", "16", FCVAR_NOTIFY);
 		ConVar sharing("sv_master_share_game_socket", "1", FCVAR_DEVELOPMENTONLY | FCVAR_NOTIFY);
+		ConVar delayMapChange("tv_delaymapchange", "0", FCVAR_DEVELOPMENTONLY | FCVAR_NOTIFY);
 		ConVar unrelated("vsp_contract_unrelated", "1", FCVAR_DEVELOPMENTONLY | FCVAR_ARCHIVE);
 
-		for (ConVar* variable : {&enable, &rate, &sharing, &unrelated}) {
+		for (ConVar* variable : {&enable, &rate, &sharing, &delayMapChange, &unrelated}) {
 			engine->RegisterConCommand(variable);
 			assert(engine->FindVar(variable->GetName()) == variable);
 		}
@@ -92,13 +93,14 @@ int main(int argc, char** argv)
 			assert(enable.GetFlags() == FCVAR_ARCHIVE && enable.GetInt() == 0);
 			assert(rate.GetFlags() == FCVAR_NOTIFY && rate.GetInt() == 16);
 			assert(sharing.GetFlags() == FCVAR_NOTIFY && sharing.GetInt() == 1);
+			assert(delayMapChange.GetFlags() == FCVAR_NOTIFY && delayMapChange.GetInt() == 0);
 			assert(unrelated.GetFlags() == (FCVAR_DEVELOPMENTONLY | FCVAR_ARCHIVE));
 		}
 
 		offeredCvars = nullptr;
 		assert(!plugin->Load(EngineFactory, UnusedGameFactory));
 		assert(queries == 5 && unrelated.IsFlagSet(FCVAR_DEVELOPMENTONLY));
-		for (ConVar* variable : {&enable, &rate, &sharing, &unrelated})
+		for (ConVar* variable : {&enable, &rate, &sharing, &delayMapChange, &unrelated})
 			engine->UnregisterConCommand(variable);
 	}
 

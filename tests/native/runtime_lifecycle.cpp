@@ -137,7 +137,7 @@ struct LifecycleProvider {
 	bool CreateDetours() { return TakeRange(detours, 10, 8); }
 	bool ResolveGameServer() { return Take(bindings, 2); }
 	bool CreateVCalls() { return TakeRange(calls, 20, 2); }
-	bool HookDirector() { return Take(calls, 22); }
+	bool HookGameInterfaces() { return Take(calls, 22); }
 	bool BindHLTV() { return TakeRange(hltvHooks, 30, 7); }
 	bool HookSteamLogOff() { return Take(steamHooks, 40); }
 	bool EnableDetours()
