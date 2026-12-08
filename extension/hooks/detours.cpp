@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Extracted from SourceTV-Support by Evgeniy Kazakov and contributors.
 #include "extension.h"
+#include "hooks/survivor_arms.h"
 #include "engine/wrappers.h"
 #include "hooks/frame_retention.h"
 #include "hooks/transmission_policy.h"
@@ -62,6 +63,7 @@ DETOUR_DECL_MEMBER0(Handler_CBaseServer_IsExclusiveToLobbyConnections, bool)
 DETOUR_DECL_MEMBER1(Handler_CHLTVServer_AddNewFrame, CClientFrame*, CClientFrame*, clientFrame)
 {
 	CHLTVServer* _this = reinterpret_cast<CHLTVServer*>(this);
+	sourcetv::arms::Capture(_this, clientFrame);
 
 	// bug##: hibernation causes to leak memory when adding new frames to hltv
 	// forcefully remove oldest frames
@@ -113,6 +115,7 @@ DETOUR_DECL_STATIC6(Handler_SteamInternal_GameServer_Init, bool, uint32, unIP, u
 DETOUR_DECL_MEMBER0(Handler_CFrameSnapshotManager_LevelChanged, void)
 {
 	CFrameSnapshotManager* _this = reinterpret_cast<CFrameSnapshotManager*>(this);
+	sourcetv::arms::ClearFrames();
 
 	// bug##: Underlying method CClassMemoryPool::Clear creates CUtlRBTree with insufficient iterator size (unsigned short)
 	// memory object of which fails to iterate over more than 65535 of packed entities

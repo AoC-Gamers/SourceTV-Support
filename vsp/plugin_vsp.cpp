@@ -56,8 +56,8 @@ bool VSPPlugin::Load(CreateInterfaceFn interfaceFactory, CreateInterfaceFn gameS
 		}
 	}
 
-	std::printf(PLUGIN_LOG_PREFIX "VSP early setup complete: %zu of %zu cvars available (%zu missing). Exiting as intended.\n",
+	std::printf(PLUGIN_LOG_PREFIX "VSP early setup complete: %zu of %zu cvars available (%zu missing).\n",
 		available, std::size(cvars), std::size(cvars) - available);
 	std::fflush(stdout);
-	return false;
+	return true;
 }

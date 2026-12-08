@@ -6,10 +6,31 @@
 
 #include <am-string.h>
 #include <os/am-path.h>
+#include <iterator>
+
+namespace {
+
+#if defined _WIN32
+constexpr char gamedataPlatform[] = "windows";
+#else
+constexpr char gamedataPlatform[] = "linux";
+#endif
+
+} // namespace
 
 bool SMExtension::SetupFromGameConfig(IGameConfig* gc, char* error, int maxlength)
 {
 	using namespace sourcetv::abi;
+	bool resolved = true;
+	const auto reportFailure = [&](const char* section, const char* key, const char* library, const char* reason) {
+		char message[384];
+		ke::SafeSprintf(message, sizeof(message), GAMEDATA_FILE ".txt %s \"%s\" [%s, %s]: %s",
+			section, key, gamedataPlatform, library, reason);
+		META_CONPRINTF("[STVS] %s\n", message);
+		if (resolved)
+			ke::SafeStrcpy(error, maxlength, message);
+		resolved = false;
+	};
 	// Stage the layout bindings. Publish them only after the signatures and
 	// addresses below have also resolved.
 	std::optional<FieldOffset> crc, frames, recorder, pool, steamId;
@@ -42,73 +63,70 @@ bool SMExtension::SetupFromGameConfig(IGameConfig* gc, char* error, int maxlengt
 	if (!ResolveValues(fields, lookup, failedKey) ||
 		!ResolveValues(bases, lookup, failedKey) ||
 		!ResolveValues(slots, lookup, failedKey)) {
-		ke::SafeSprintf(error, maxlength, "Missing or invalid layout binding for \"%s\" in " GAMEDATA_FILE ".txt", failedKey);
+		reportFailure("Offsets", failedKey, "engine", "layout binding is missing or invalid");
 		return false;
 	}
 
-	static const struct {
+	const struct {
 		const char* key;
-		void*& address;
-	} s_sigs[] = {
-		{ "DataTable_WriteSendTablesBuffer", pfn_DataTable_WriteSendTablesBuffer },
-		{ "CBaseServer::IsExclusiveToLobbyConnections", CBaseServer::pfn_IsExclusiveToLobbyConnections },
-		{ "CSteam3Server::NotifyClientDisconnect", CSteam3Server::pfn_NotifyClientDisconnect },
-		{ "CHLTVServer::AddNewFrame", CHLTVServer::pfn_AddNewFrame },
-		{ "CFrameSnapshotManager::LevelChanged", CFrameSnapshotManager::pfn_LevelChanged },
+		const char* library;
+		void*& destination;
+	} signatures[] = {
+		{ "DataTable_WriteSendTablesBuffer", "engine", pfn_DataTable_WriteSendTablesBuffer },
+		{ "CBaseServer::IsExclusiveToLobbyConnections", "engine", CBaseServer::pfn_IsExclusiveToLobbyConnections },
+		{ "CSteam3Server::NotifyClientDisconnect", "engine", CSteam3Server::pfn_NotifyClientDisconnect },
+		{ "CHLTVServer::AddNewFrame", "engine", CHLTVServer::pfn_AddNewFrame },
+		{ "CFrameSnapshotManager::LevelChanged", "engine", CFrameSnapshotManager::pfn_LevelChanged },
 #if SOURCE_ENGINE == SE_LEFT4DEAD2
-		{ "CBaseClient::SendFullConnectEvent", CBaseClient::pfn_SendFullConnectEvent },
+		{ "CBaseClient::SendFullConnectEvent", "engine", CBaseClient::pfn_SendFullConnectEvent },
 #endif
-		{ "CBaseAbility::ShouldTransmit", CBaseAbility::pfn_ShouldTransmit },
+		{ "CBaseAbility::ShouldTransmit", "server", CBaseAbility::pfn_ShouldTransmit },
 #ifdef TV_RELAYTEST
-		{ "OpenSocketInternal", pfn_OpenSocketInternal },
+		{ "OpenSocketInternal", "engine", pfn_OpenSocketInternal },
 #endif
 	};
 
-	for (auto&& el : s_sigs) {
-		if (!gc->GetMemSig(el.key, &el.address)) {
-			ke::SafeSprintf(error, maxlength, "Unable to find signature for \"%s\" from game config (file: \"" GAMEDATA_FILE ".txt\")", el.key);
-
-			return false;
-		}
-
-		if (el.address == NULL) {
-			ke::SafeSprintf(error, maxlength, "Sigscan for \"%s\" failed (game config file: \"" GAMEDATA_FILE ".txt\")", el.key);
-
-			return false;
+	void* signatureAddresses[std::size(signatures)]{};
+	for (size_t i = 0; i < std::size(signatures); ++i) {
+		const auto& signature = signatures[i];
+		if (!gc->GetMemSig(signature.key, &signatureAddresses[i])) {
+			reportFailure("Signatures", signature.key, signature.library, "signature is missing from the loaded gamedata");
+		} else if (!signatureAddresses[i]) {
+			reportFailure("Signatures", signature.key, signature.library, "configured selector did not match the binary");
 		}
 	}
+	if (!resolved)
+		return false;
 
 #if defined _WIN32
-	ptrdiff_t relative = 0;
+	void* relative = nullptr;
 #endif
 
 	const struct {
 		const char* key;
-		void*& address;
-	} s_addresses[] = {
+		void*& destination;
+	} addresses[] = {
 		{ "ForEachTerrorPlayer<HitAnnouncement>", HitAnnouncement::pfn_ForEachTerrorPlayer },
 #if defined _WIN32
-		{ "CTerrorPlayer::OnPouncedOnSurvivor::`relofs to ForEachTerrorPlayer<HitAnnouncement>", reinterpret_cast<void*&>(relative) },
+		{ "CTerrorPlayer::OnPouncedOnSurvivor::`relofs to ForEachTerrorPlayer<HitAnnouncement>", relative },
 #endif
 	};
 
-	for (auto&& el : s_addresses) {
-		if (!gc->GetAddress(el.key, &el.address)) {
-			ke::SafeSprintf(error, maxlength, "Failed to get address of function \"%s\" from game config (file: \"" GAMEDATA_FILE ".txt\")", el.key);
-
-			return false;
-		}
-
-		if (el.address == NULL) {
-			ke::SafeSprintf(error, maxlength, "Unable to resolve address \"%s\" (game config file: \"" GAMEDATA_FILE ".txt\")", el.key);
-
+	void* resolvedAddresses[std::size(addresses)]{};
+	for (size_t i = 0; i < std::size(addresses); ++i) {
+		if (!gc->GetAddress(addresses[i].key, &resolvedAddresses[i]) || !resolvedAddresses[i]) {
+			reportFailure("Addresses", addresses[i].key, "server", "could not resolve the address; check its signature and offsets");
 			return false;
 		}
 	}
 
+	for (size_t i = 0; i < std::size(signatures); ++i)
+		signatures[i].destination = signatureAddresses[i];
+	for (size_t i = 0; i < std::size(addresses); ++i)
+		addresses[i].destination = resolvedAddresses[i];
 #if defined _WIN32
 	// NOTE: needs ForEachTerrorPlayer<HitAnnouncement> address set up
-	HitAnnouncement::SetupFromRelativeAddress(relative);
+	HitAnnouncement::SetupFromRelativeAddress(reinterpret_cast<ptrdiff_t>(relative));
 #endif
 
 	CBaseServer::offset_stringTableCRC = crc;

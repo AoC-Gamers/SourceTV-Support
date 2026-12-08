@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Añadido
+
+- **SourceTV.** VPK para mostrar los brazos de los ocho supervivientes en primera persona. La extensión activa la selección por defecto en Linux x86 con el motor 10097. Make genera y valida el VPK.
+
+- **SourceTV.** Luz experimental en el cañón de las escopetas para Linux x86 con el motor 10097. Se activa con `tv_muzzle_light 1` y se prueba con un VPK separado.
+
 ### Cambiado
 
 - **Distribución.** ZIP Linux y Windows para L4D2 x86 con la extensión, el VSP y
@@ -27,12 +33,13 @@
   La biblioteca se anuncia tras activar las correcciones, y los reinicios
   de Steam sustituyen el hook de `LogOff` por el del contexto vigente.
 
-- **Bindings.** La carga identifica y rechaza campos, subobjetos o slots
-  obligatorios ausentes o con valores negativos antes de activar los hooks.
+- **Bindings.** Ante un fallo de gamedata, la consola identifica la sección,
+  la clave, la plataforma y el módulo. La carga distingue firmas ausentes
+  de selectores que no coinciden y se detiene antes de activar los hooks.
 
-- **VSP.** El log de arranque distingue el fallo de la interfaz de cvars de
-  la salida prevista y resume cuántas cvars estaban disponibles o faltaban.
-  En Linux, la carga temprana resuelve sus símbolos de tier0 directamente.
+- **VSP.** La carga termina con éxito tras preparar las cvars, evitando el aviso
+  de carga fallida en el arranque. El log conserva el recuento de cvars y el
+  diagnóstico si falta la interfaz del motor. En Linux, el VSP enlaza tier0 directamente.
 
 ### Eliminado
 

@@ -9,7 +9,7 @@ class VSPPlugin :
 	public IServerPluginCallbacks
 {
 public: // IServerPluginCallbacks
-	// Apply the early cvar flags, then return false to request immediate unloading.
+	// Apply the early cvar flags once, before the first map.
 	bool Load(CreateInterfaceFn interfaceFactory, CreateInterfaceFn gameServerFactory) override;
 
 	// Called when the plugin should be shutdown

@@ -1,0 +1,6 @@
+"AddonInfo"
+{
+    "addonTitle" "SourceTV Muzzle Light"
+    "addonVersion" "0.1"
+    "addonDescription" "Disables the camera-projected muzzle light for SourceTV viewing with the server-side muzzle light enabled."
+}

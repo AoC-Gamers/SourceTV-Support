@@ -1,5 +1,6 @@
 # vim: set sts=2 ts=8 sw=2 tw=99 et ft=python:
 import os.path
+import sys
 
 project = builder.LibraryProject('sourcetvsupport')
 project.sources += [
@@ -11,9 +12,19 @@ project.sources += [
   'hooks/map_change.cpp',
   'hooks/runtime_hooks.cpp',
   'hooks/transmission.cpp',
+  'hooks/survivor_arms.cpp',
+  'hooks/muzzle_light.cpp',
   'engine/wrappers.cpp',
   os.path.join(Extension.sm_root, 'public', 'smsdk_ext.cpp'),
 ]
+
+manifest = os.path.join(builder.sourcePath, 'client/vpks/survivor-arms/manifest.json')
+generator = os.path.join(builder.sourcePath, 'scripts/build/vpk/native_survivor_models.py')
+(arms_models,) = builder.AddCommand(
+  inputs=[manifest, generator],
+  argv=[sys.executable, generator, manifest, 'survivor_models.generated.h'],
+  outputs=['survivor_models.generated.h'],
+)
 
 for sdk_name in Extension.sdks:
   sdk = Extension.sdks[sdk_name]
@@ -25,6 +36,10 @@ for sdk_name in Extension.sdks:
       continue
 
     binary = Extension.HL2ExtConfig(project, builder, cxx, 'sourcetvsupport.ext.' + sdk['extension'], sdk)
+    if cxx.target.platform == 'linux':
+      binary.compiler.cxxflags += ['-fPIC']
+    binary.compiler.includes += [os.path.join(builder.buildPath, builder.buildFolder)]
+    binary.compiler.sourcedeps += [arms_models]
     Extension.AddCDetour(binary)
 
 Extension.extensions = builder.Add(project)

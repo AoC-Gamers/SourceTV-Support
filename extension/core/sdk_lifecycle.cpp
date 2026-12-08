@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Extracted from SourceTV-Support by Evgeniy Kazakov and contributors.
 #include "extension.h"
+#include "hooks/muzzle_light.h"
+#include "hooks/survivor_arms.h"
 #include <inetmsghandler.h>
 #include "sdk/public/engine/inetsupport.h"
 
@@ -51,6 +53,10 @@ void SMExtension::SDK_OnAllLoaded()
 
 	if (!Load(m_LifecycleError, sizeof(m_LifecycleError)))
 		FailRuntime();
+	else {
+		sourcetv::arms::Start();
+		sourcetv::muzzle_light::Start();
+	}
 }
 
 bool SMExtension::SDK_OnMetamodLoad(ISmmAPI* ismm, char* error, size_t maxlen, bool late)

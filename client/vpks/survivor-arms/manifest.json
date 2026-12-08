@@ -1,0 +1,84 @@
+{
+  "filename": "sourcetv_survivor_arms.vpk",
+  "survivors": [
+    {
+      "weapon_key": "Gambler",
+      "player_model": "models/survivors/survivor_gambler.mdl"
+    },
+    {
+      "weapon_key": "Producer",
+      "player_model": "models/survivors/survivor_producer.mdl"
+    },
+    {
+      "weapon_key": "Coach",
+      "player_model": "models/survivors/survivor_coach.mdl"
+    },
+    {
+      "weapon_key": "Mechanic",
+      "player_model": "models/survivors/survivor_mechanic.mdl"
+    },
+    {
+      "weapon_key": "NamVet",
+      "player_model": "models/survivors/survivor_namvet.mdl"
+    },
+    {
+      "weapon_key": "TeenGirl",
+      "player_model": "models/survivors/survivor_teenangst.mdl"
+    },
+    {
+      "weapon_key": "Biker",
+      "player_model": "models/survivors/survivor_biker.mdl"
+    },
+    {
+      "weapon_key": "Manager",
+      "player_model": "models/survivors/survivor_manager.mdl"
+    }
+  ],
+  "viewmodels": [
+    "models/v_models/v_adrenaline",
+    "models/v_models/v_autoshotgun",
+    "models/v_models/v_bile_flask",
+    "models/v_models/v_cola",
+    "models/v_models/v_defibrillator",
+    "models/v_models/v_desert_eagle",
+    "models/v_models/v_desert_rifle",
+    "models/v_models/v_dual_pistola",
+    "models/v_models/v_explosive_ammopack",
+    "models/v_models/v_grenade_launcher",
+    "models/v_models/v_huntingrifle",
+    "models/v_models/v_incendiary_ammopack",
+    "models/v_models/v_knife_t",
+    "models/v_models/v_m60",
+    "models/v_models/v_medkit",
+    "models/v_models/v_molotov",
+    "models/v_models/v_painpills",
+    "models/v_models/v_pipebomb",
+    "models/v_models/v_pistola",
+    "models/v_models/v_pumpshotgun",
+    "models/v_models/v_rif_sg552",
+    "models/v_models/v_rifle",
+    "models/v_models/v_rifle_ak47",
+    "models/v_models/v_shotgun_chrome",
+    "models/v_models/v_shotgun_spas",
+    "models/v_models/v_silenced_smg",
+    "models/v_models/v_smg",
+    "models/v_models/v_smg_mp5",
+    "models/v_models/v_snip_awp",
+    "models/v_models/v_snip_scout",
+    "models/v_models/v_sniper_military",
+    "models/weapons/melee/v_bat",
+    "models/weapons/melee/v_chainsaw",
+    "models/weapons/melee/v_cricket_bat",
+    "models/weapons/melee/v_crowbar",
+    "models/weapons/melee/v_electric_guitar",
+    "models/weapons/melee/v_fireaxe",
+    "models/weapons/melee/v_frying_pan",
+    "models/weapons/melee/v_gnome",
+    "models/weapons/melee/v_golfclub",
+    "models/weapons/melee/v_katana",
+    "models/weapons/melee/v_machete",
+    "models/weapons/melee/v_pitchfork",
+    "models/weapons/melee/v_shovel",
+    "models/weapons/melee/v_tonfa"
+  ]
+}

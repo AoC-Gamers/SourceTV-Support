@@ -17,6 +17,8 @@ Gracias a Evgeniy «shqke» Kazakov y a quienes contribuyeron al [proyecto origi
 
 - [Guía de instalación](docs/installation/README.md) con verificación, actualización y reversión.
 - [Funcionamiento de SourceTV](docs/sourcetv/README.md).
+- [Índice de informes de fallos](docs/sourcetv/issues/README.md).
+- [Complementos de cliente para SourceTV](docs/sourcetv/guides/client-addons.md).
 - [Índice de documentación](docs/README.md) con compilación, dependencias y pruebas.
 
 Consulta la [licencia](LICENSE), las [atribuciones](NOTICE.md) y el [historial de cambios](CHANGELOG.md).

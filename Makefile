@@ -13,6 +13,8 @@ VENV_DIR ?= $(DEPS_DIR)/.venv
 DIST_DIR ?= $(ROOT_DIR)/dist
 RELEASE_CHANNEL ?= develop
 SCRIPT_DIR := $(ROOT_DIR)/scripts
+VPK ?= survivor-arms
+VPK_BUILD_DIR ?= $(ROOT_DIR)/.build/vpk
 
 deps-exts-linux build-exts-linux package-exts-linux release-linux validate-artifact-linux clean-linux sonar sonar-cppcheck test-ci: PLATFORM := linux
 deps-exts-windows build-exts-windows package-exts-windows release-windows validate-artifact-windows clean-windows: PLATFORM := windows
@@ -20,7 +22,8 @@ deps-exts-windows build-exts-windows package-exts-windows release-windows valida
 .PHONY: help deps-exts-linux deps-exts-windows build-exts-linux build-exts-windows \
         package-exts-linux package-exts-windows release-linux release-windows \
         validate-artifact-linux validate-artifact-windows clean-linux clean-windows \
-        sonar sonar-cppcheck test test-ci
+        sonar sonar-cppcheck test test-ci build-vpk validate-vpk \
+        build-client-muzzleflash test-client-muzzleflash
 
 help:
 	@printf '%s\n' \
@@ -29,6 +32,10 @@ help:
 	  'make package-exts-<linux|windows>     Preparar staging validado' \
 	  'make release-<linux|windows>          Generar ZIP local (RELEASE_CHANNEL=develop|latest)' \
 	  'make validate-artifact-<linux|windows> Verificar staging y ZIP contra el build' \
+	  'make build-vpk VPK=survivor-arms L4D2_DIR=/ruta/al/juego' \
+	  'make validate-vpk VPK=survivor-arms   Validar el VPK generado' \
+	  'make build-client-muzzleflash L4D2_DIR=/ruta/al/juego  Generar el cliente de prueba Linux' \
+	  'make test-client-muzzleflash          Probar el filtro de luz de disparo en x86' \
 	  'make test                            Probar el contrato de distribución' \
 	  'make test-public-api                 Comparar el contrato público congelado' \
 	  'make test-native-sanitized           Ejecutar pruebas nativas con ASan y UBSan' \
@@ -67,6 +74,30 @@ release-linux release-windows:
 
 validate-artifact-linux validate-artifact-windows:
 	$(ARTIFACT_TOOL) validate $(ARTIFACT_ARGS)
+
+VPK_TOOL = $(PYTHON) -B "$(SCRIPT_DIR)/build/vpk/build.py"
+
+build-vpk:
+	$(VPK_TOOL) build --addon "$(VPK)" --dist "$(DIST_DIR)/vpk" --build "$(VPK_BUILD_DIR)" \
+	  $(if $(strip $(L4D2_DIR)),--game "$(L4D2_DIR)")
+
+validate-vpk:
+	$(VPK_TOOL) validate --addon "$(VPK)" --dist "$(DIST_DIR)/vpk"
+
+build-client-muzzleflash:
+	$(PYTHON) -B "$(SCRIPT_DIR)/build/client/muzzleflash.py" \
+	  $(if $(strip $(L4D2_DIR)),--game "$(L4D2_DIR)") --output "$(DIST_DIR)/client/muzzleflash/client.so"
+
+test-client-muzzleflash:
+	@mkdir -p "$(ROOT_DIR)/.build"
+	@set -euo pipefail; \
+	  output="$$(mktemp -d "$(ROOT_DIR)/.build/muzzleflash.XXXXXX")"; \
+	  as --32 -o "$$output/guard.o" "$(ROOT_DIR)/client/linux/muzzleflash/guard.S"; \
+	  as --32 -o "$$output/fixture.o" "$(ROOT_DIR)/tests/native/client_muzzleflash_guard.S"; \
+	  ld -m elf_i386 --defsym 'hltv_flag_from_pc=hltv_flag-muzzleflash_pc' \
+	    -o "$$output/fixture" "$$output/fixture.o" "$$output/guard.o"; \
+	  "$$output/fixture"; \
+	  printf '%s\n' 'client_muzzleflash_guard: camera target and weapon owner checks passed'
 
 test-ci: test test-public-api
 
@@ -162,8 +193,8 @@ test-vsp: $(if $(filter 1,$(COVERAGE_BUILD)),build-coverage-linux,build-exts-lin
 	    > "$$output/stdout.txt" 2> "$$output/stderr.txt" || { cat "$$output/"{stdout,stderr}.txt; exit 1; }; \
 	  cat "$$output/"{stdout,stderr}.txt; \
 	  test "$$(grep -Fxc '[STVS] VSP setup failed: engine factory did not provide VEngineCvar007.' "$$output/stderr.txt")" = 3; \
-	  test "$$(grep -Fxc '[STVS] VSP early setup complete: 0 of 25 cvars available (25 missing). Exiting as intended.' "$$output/stdout.txt")" = 1; \
-	  test "$$(grep -Fxc '[STVS] VSP early setup complete: 4 of 25 cvars available (21 missing). Exiting as intended.' "$$output/stdout.txt")" = 2
+	  test "$$(grep -Fxc '[STVS] VSP early setup complete: 0 of 25 cvars available (25 missing).' "$$output/stdout.txt")" = 1; \
+	  test "$$(grep -Fxc '[STVS] VSP early setup complete: 4 of 25 cvars available (21 missing).' "$$output/stdout.txt")" = 2
 
 COVERAGE_PYTHON ?= $(PYTHON)
 GCOV ?= gcov

@@ -10,8 +10,8 @@ El motor usa `addons/sourcetvsupport_vsp_l4d2.vdf` para cargar el VSP. Este reti
 `FCVAR_DEVELOPMENTONLY` de las cvars de SourceTV y auxiliares que encuentra y registra cuántas
 estaban disponibles y cuántas faltaban.
 
-`[STVS] VSP early setup complete` indica que terminó el trabajo y solicitó descargarse. Por eso
-el VSP puede quedar fuera de `plugin_print`. `[STVS] VSP setup failed` indica que no pudo
+`[STVS] VSP early setup complete` indica que terminó la preparación. El VSP queda registrado
+en `plugin_print` y solo aplica los flags al cargar. `[STVS] VSP setup failed` indica que no pudo
 acceder a la interfaz de cvars del motor. Confirma que el servidor arrancó con
 `+tv_enable 1` y que acepta espectadores desde el primer mapa.
 
@@ -50,8 +50,14 @@ próxima inicialización exitosa.
 
 ## Limitaciones
 
-El modo relay sigue fuera del funcionamiento previsto de esta distribución. En las demos pueden
-aparecer brazos invisibles o accesorios que parpadean por limitaciones del cliente.
+La distribución publicada admite el servidor SourceTV maestro. El
+[relay nativo experimental en Linux](guides/relay.md) se probó con una variante del VSP
+y conserva limitaciones al cambiar de capítulo. En las demos pueden aparecer
+brazos invisibles o accesorios que parpadean por limitaciones del cliente.
 
-Consulta la [guía de instalación](../installation/README.md) y los
+Consulta la [guía de instalación](../installation/README.md),
+los [complementos de cliente](guides/client-addons.md),
+el [diagnóstico de firmas y ABI](guides/gamedata.md) y los
 [escenarios de validación en SRCDS](../testing/README.md).
+
+El [índice de informes de fallos](issues/README.md) reúne la reproducción, la causa y la evidencia por caso, incluidos el [fogonazo en SourceTV](issues/muzzle-flash-report.md) y las [transiciones a tercera persona](issues/temporary-third-person-camera.md).

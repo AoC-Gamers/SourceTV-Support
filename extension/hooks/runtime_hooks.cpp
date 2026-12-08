@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Extracted from SourceTV-Support by Evgeniy Kazakov and contributors.
 #include "extension.h"
+#include "hooks/muzzle_light.h"
 #include "hooks/spectator_reply.h"
+#include "hooks/survivor_arms.h"
 #include "engine/wrappers.h"
 #include "sdk/engine/hltvdemo.h"
 #include "sdk/common/netmessages.h"
@@ -152,6 +154,8 @@ bool SMExtension::Load(char* error, size_t maxlength)
 
 void SMExtension::Unload()
 {
+	sourcetv::muzzle_light::Stop();
+	sourcetv::arms::Stop();
 	RuntimeOperations runtime{*this};
 	m_Lifecycle.Stop(runtime);
 }
@@ -269,6 +273,8 @@ void SMExtension::Handler_CHLTVDirector_SetHLTVServer(IHLTVServer* pIHLTVServer)
 	if (!m_Lifecycle.IsActive())
 		RETURN_META(MRES_IGNORED);
 
+	if (pIHLTVServer != g_pHLTVServer)
+		sourcetv::arms::ClearFrames();
 	if (!BindHLTVServer(pIHLTVServer, m_LifecycleError, sizeof(m_LifecycleError)))
 		FailRuntime();
 	else if (pIHLTVServer)
@@ -352,10 +358,14 @@ bool SMExtension::SDK_OnLoad(char* error, size_t maxlength, bool late)
 		return false;
 	}
 
-	IGameConfig* gc = NULL;
-	if (!gameconfs->LoadGameConfigFile(GAMEDATA_FILE, &gc, error, maxlength)) {
-		ke::SafeStrcpy(error, maxlength, "Unable to load a gamedata file \"" GAMEDATA_FILE ".txt\"");
-
+	IGameConfig* gc = nullptr;
+	char gamedataError[256]{};
+	if (!gameconfs->LoadGameConfigFile(GAMEDATA_FILE, &gc, gamedataError, sizeof(gamedataError))) {
+		ke::SafeSprintf(error, maxlength, "Unable to load gamedata/" GAMEDATA_FILE ".txt: %s",
+			gamedataError[0] ? gamedataError : "SourceMod rejected the file");
+		META_CONPRINTF("[STVS] %s\n", error);
+		if (gc)
+			gameconfs->CloseGameConfigFile(gc);
 		return false;
 	}
 
@@ -373,8 +383,10 @@ bool SMExtension::SDK_OnLoad(char* error, size_t maxlength, bool late)
 
 	// Retrieve addresses from steam_api shared library
 	RuntimeOperations runtime{*this, error, maxlength};
-	if (!m_Lifecycle.Prepare(runtime))
+	if (!m_Lifecycle.Prepare(runtime)) {
+		META_CONPRINTF("[STVS] %s\n", error);
 		return false;
+	}
 	m_LifecycleError[0] = '\0';
 
 	sharesys->AddDependency(myself, "bintools.ext", true, true);

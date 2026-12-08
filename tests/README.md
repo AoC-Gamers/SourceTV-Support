@@ -65,8 +65,8 @@ principal y que este puede cerrarla al terminar.
 bibliotecas SDK precargadas y después prueba su `CreateInterface`.
 Prueba una versión de callback desconocida, un factory ausente, un factory sin
 `ICvar` y registros de cvars vacío y parcial. Usa `ICvar` y `ConVar` del SDK
-fijado con un registro controlado. Comprueba el retorno `false`, los mensajes
-de fallo y de salida prevista, y dos ejecuciones sobre las mismas cvars.
+fijado con un registro controlado. Comprueba el retorno `false` si falta `ICvar`,
+`true` si la preparación termina, los mensajes de ambos caminos y dos ejecuciones sobre las mismas cvars.
 Solo se retira `FCVAR_DEVELOPMENTONLY` de las variables previstas. Se conservan
 los valores, los demás flags y las variables ajenas.
 
@@ -74,6 +74,6 @@ Para verificar el orden de carga en SRCDS, instala el ZIP de la plataforma con
 su VDF y arranca L4D2 x86 con `+tv_enable 1`. Registra el mensaje
 `[STVS] VSP early setup complete` y los recuentos de cvars en el log. Comprueba
 `tv_enable` y conecta como espectador durante el primer mapa, antes de cambiar
-de nivel. El VSP solicita descargarse al terminar. Comprueba la extensión
-persistente con `sm exts list`. Inicia y cierra una grabación, verifica que se
+de nivel. Confirma el registro del VSP en `plugin_print` y la carga de la extensión
+con `sm exts list`. Inicia y cierra una grabación, verifica que se
 reproduce y repite la prueba de transmisión tras cambiar de mapa.

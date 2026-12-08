@@ -62,6 +62,66 @@
 		
 		"Signatures"
 		{
+			"build_number"
+			{
+				"library"	"engine"
+				"linux"		"@_Z12build_numberv"
+			}
+
+			"TE_DynamicLight"
+			{
+				"library"	"server"
+				"linux"		"@_Z15TE_DynamicLightR16IRecipientFilterfPK6Vectoriiiifff"
+			}
+
+			"CBaseAnimating::GetAttachmentByName"
+			{
+				"library"	"server"
+				"linux"		"@_ZN14CBaseAnimating13GetAttachmentEPKcR6VectorR6QAngle"
+			}
+
+			"CHLTVClient::SendSnapshot"
+			{
+				"library"	"engine"
+				"linux"		"@_ZN11CHLTVClient12SendSnapshotEP12CClientFrame"
+			}
+
+			"SV_DetermineUpdateType"
+			{
+				"library"	"engine"
+				"linux"		"@_ZL22SV_DetermineUpdateTypeR16CEntityWriteInfo"
+			}
+
+			"SendTable_WriteAllDeltaProps"
+			{
+				"library"	"engine"
+				"linux"		"@_Z28SendTable_WriteAllDeltaPropsPK9SendTablePKviS3_iiP8bf_write"
+			}
+
+			"SendTable_Encode"
+			{
+				"library"	"engine"
+				"linux"		"@_Z16SendTable_EncodePK9SendTablePKvP8bf_writeiP10CUtlMemoryI20CSendProxyRecipientsiEb"
+			}
+
+			"SendTable_CalcDelta"
+			{
+				"library"	"engine"
+				"linux"		"@_Z19SendTable_CalcDeltaPK9SendTablePKviS3_iPiii"
+			}
+
+			"CFrameSnapshotManager::GetPackedEntity"
+			{
+				"library"	"engine"
+				"linux"		"@_ZN21CFrameSnapshotManager15GetPackedEntityEP14CFrameSnapshoti"
+			}
+
+			"g_FrameSnapshotManager"
+			{
+				"library"	"engine"
+				"linux"		"@_ZL22g_FrameSnapshotManager"
+			}
+
 			"DataTable_WriteSendTablesBuffer"
 			{
 				"library"	"engine"

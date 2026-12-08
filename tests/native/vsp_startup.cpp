@@ -68,7 +68,7 @@ int main(int argc, char** argv)
 	auto* engine = static_cast<ICvar*>(Factory(engineModule)(CVAR_INTERFACE_VERSION, nullptr));
 	assert(engine);
 	offeredCvars = engine;
-	assert(!plugin->Load(EngineFactory, UnusedGameFactory));
+	assert(plugin->Load(EngineFactory, UnusedGameFactory));
 	assert(queries == 2);
 
 	{
@@ -88,7 +88,7 @@ int main(int argc, char** argv)
 		assert(!engine->FindVar("tv_maxclients"));
 
 		for (int attempt = 0; attempt < 2; ++attempt) {
-			assert(!plugin->Load(EngineFactory, UnusedGameFactory));
+			assert(plugin->Load(EngineFactory, UnusedGameFactory));
 			assert(queries == 3 + attempt);
 			assert(enable.GetFlags() == FCVAR_ARCHIVE && enable.GetInt() == 0);
 			assert(rate.GetFlags() == FCVAR_NOTIFY && rate.GetInt() == 16);
