@@ -4,7 +4,7 @@
 
 ### Añadido
 
-- **SourceTV.** VPK para mostrar los brazos de los ocho supervivientes en primera persona. La extensión activa la selección por defecto en Linux x86 con el motor 10097. Make genera y valida el VPK.
+- **SourceTV.** `sourcetv_support.vpk` muestra los brazos de los ocho supervivientes en primera persona y sustituye a `sourcetv_survivor_arms.vpk`. La extensión activa la selección por defecto en Linux x86 con el motor 10097. Make genera y valida el VPK.
 
 - **SourceTV.** Luz experimental en el cañón de las escopetas para Linux x86 con el motor 10097. Se activa con `tv_muzzle_light 1` y se prueba con un VPK separado.
 

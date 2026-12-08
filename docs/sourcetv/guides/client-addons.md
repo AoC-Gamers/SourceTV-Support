@@ -1,8 +1,8 @@
 # Complementos de cliente para SourceTV
 
-## Brazos de supervivientes
+## SourceTV Support
 
-El VPK añade los brazos de los ocho supervivientes a los modelos originales de armas y equipo en primera persona. La variante se selecciona en el servidor.
+El complemento principal añade los brazos de los ocho supervivientes a los modelos originales de armas y equipo en primera persona. La extensión SourceTV-Support selecciona la variante en el servidor.
 
 ### Activar la implementación nativa
 
@@ -15,11 +15,13 @@ La extensión guarda una copia del estado de cada modelo compatible al capturar 
 Usa GNU Make, Python 3.10 o posterior y una instalación cliente de Left 4 Dead 2 en Steam. Indica la carpeta `Left 4 Dead 2`, que contiene `left4dead2/` y los directorios de las actualizaciones.
 
 ```sh
-make build-vpk VPK=survivor-arms L4D2_DIR="/ruta/Steam/steamapps/common/Left 4 Dead 2"
-make validate-vpk VPK=survivor-arms
+make build-vpk L4D2_DIR="/ruta/Steam/steamapps/common/Left 4 Dead 2"
+make validate-vpk
 ```
 
-El build comprueba los modelos contra los originales de la instalación. `validate-vpk` vuelve a abrir el archivo generado y verifica su inventario, CRC y variantes. El resultado es `dist/vpk/sourcetv_survivor_arms.vpk`. El espectador copia ese archivo a `left4dead2/addons/` y reinicia el juego. Python solo se usa para generar y validar el archivo.
+El build comprueba los modelos contra los originales de la instalación. `validate-vpk` vuelve a abrir el archivo generado y verifica su inventario, CRC y variantes. El resultado es `dist/vpk/sourcetv_support.vpk`. Python solo se usa para generar y validar el archivo.
+
+Si tienes una copia anterior de `sourcetv_survivor_arms.vpk`, muévela fuera de `dist/vpk/` antes de compilar y fuera de `left4dead2/addons/` antes de instalar. Ambos archivos reemplazan los mismos modelos. Copia `sourcetv_support.vpk` a `left4dead2/addons/` y reinicia el juego.
 
 ## Luz de disparo en primera persona
 

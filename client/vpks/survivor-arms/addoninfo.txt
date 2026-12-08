@@ -1,6 +1,6 @@
 "AddonInfo"
 {
-    "addonTitle" "SourceTV Survivor Arms"
+    "addonTitle" "SourceTV Support"
     "addonVersion" "0.4"
-    "addonDescription" "Adds all eight stock survivor arm variants to first-person weapon and equipment models. SourceTV-Support selects the variant for each player in the broadcast."
+    "addonDescription" "Shows the correct first-person arms for all eight survivors when watching a server running the SourceTV-Support extension."
 }

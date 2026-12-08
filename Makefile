@@ -32,8 +32,9 @@ help:
 	  'make package-exts-<linux|windows>     Preparar staging validado' \
 	  'make release-<linux|windows>          Generar ZIP local (RELEASE_CHANNEL=develop|latest)' \
 	  'make validate-artifact-<linux|windows> Verificar staging y ZIP contra el build' \
-	  'make build-vpk VPK=survivor-arms L4D2_DIR=/ruta/al/juego' \
-	  'make validate-vpk VPK=survivor-arms   Validar el VPK generado' \
+	  'make build-vpk L4D2_DIR=/ruta/al/juego  Generar sourcetv_support.vpk' \
+	  'make validate-vpk                    Validar sourcetv_support.vpk' \
+	  'VPK=muzzle-light                     Seleccionar el complemento experimental' \
 	  'make build-client-muzzleflash L4D2_DIR=/ruta/al/juego  Generar el cliente de prueba Linux' \
 	  'make test-client-muzzleflash          Probar el filtro de luz de disparo en x86' \
 	  'make test                            Probar el contrato de distribución' \
