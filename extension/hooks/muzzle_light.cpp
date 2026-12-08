@@ -67,8 +67,9 @@ public:
 		if (!tv || !tv->IsSourceTV() || !player)
 			return;
 
-		CBaseHandle handle;
-		std::memcpy(&handle, reinterpret_cast<const char*>(player) + activeWeaponOffset, sizeof(handle));
+		unsigned long activeWeaponHandle;
+		std::memcpy(&activeWeaponHandle, reinterpret_cast<const char*>(player) + activeWeaponOffset, sizeof(activeWeaponHandle));
+		const CBaseHandle handle(activeWeaponHandle);
 		if (!handle.IsValid())
 			return;
 		auto* weapon = gamehelpers->ReferenceToEntity(handle.GetEntryIndex());

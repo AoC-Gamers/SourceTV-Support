@@ -428,7 +428,7 @@ void Capture(CHLTVServer* server, CClientFrame* clientFrame)
 		const int body = Survivor(nameAt(ModelIndex(entity, playerModel)));
 		if (!body)
 			continue;
-		auto handle = Read<CBaseHandle>(entity, viewHandleOffset);
+		CBaseHandle handle(Read<unsigned long>(entity, viewHandleOffset));
 		auto* edict = gamehelpers->GetHandleEntity(handle);
 		auto* viewmodel = edict ? edict->GetUnknown() : nullptr;
 		const char* model = viewmodel ? nameAt(ModelIndex(viewmodel, weaponModel)) : nullptr;
