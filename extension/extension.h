@@ -103,7 +103,8 @@ private:
 	std::optional<MapChange> m_MapChange;
 	ke::RefPtr<ke::SharedLib> m_SteamModule;
 	sourcetv::RuntimeResources<13> m_Resources;
-	sourcetv::RuntimeResources<7> m_HLTVHooks;
+	int m_TraceStartHook = 0;
+	sourcetv::RuntimeResources<8> m_HLTVHooks;
 	sourcetv::RuntimeResources<1> m_SteamHooks;
 
 public:
@@ -112,6 +113,8 @@ public:
 public: // SourceHook callbacks
 	void Handler_CHLTVDirector_SetHLTVServer(IHLTVServer* pHLTVServer);
 	void Handler_CHLTVDemoRecorder_RecordStringTables();
+	void Handler_TraceStart(const char*, bool);
+	void OnCoreMapEnd() override;
 	void Handler_CHLTVDemoRecorder_RecordServerClasses(ServerClass* pClasses);
 	void Handler_CHLTVServer_ReplyChallenge(netadr_s& adr, bf_read& inmsg);
 	void Handler_ISteamGameServer_LogOff();

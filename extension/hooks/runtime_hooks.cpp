@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Extracted from SourceTV-Support by Evgeniy Kazakov and contributors.
 #include "extension.h"
+#include "hooks/table_trace.h"
 #include "hooks/muzzle_light.h"
 #include "hooks/spectator_reply.h"
 #include "hooks/survivor_arms.h"
@@ -25,6 +26,7 @@ extern int shookid_CServerGameEnts_CheckTransmit;
 
 // SourceHook
 SH_DECL_HOOK1_void(IHLTVDirector, SetHLTVServer, SH_NOATTRIB, 0, IHLTVServer*);
+SH_DECL_HOOK2_void(IDemoRecorder, StartRecording, SH_NOATTRIB, 0, const char*, bool);
 SH_DECL_HOOK0_void(CHLTVDemoRecorder, RecordStringTables, SH_NOATTRIB, 0);
 SH_DECL_HOOK1_void(CHLTVDemoRecorder, RecordServerClasses, SH_NOATTRIB, 0, ServerClass*);
 SH_DECL_MANUALHOOK2_void(CBaseServer_ReplyChallenge, 0, 0, 0, netadr_s&, bf_read&);
@@ -132,7 +134,7 @@ struct SMExtension::RuntimeOperations {
 	}
 
 	void UnhookSteam() { owner.m_SteamHooks.Reset(); }
-	void UnhookHLTV() { owner.m_HLTVHooks.Reset(); }
+	void UnhookHLTV() { sourcetv::trace::Shutdown(); owner.m_HLTVHooks.Reset(); }
 	void ReleaseResources()
 	{
 		owner.ResumeMapChange();
@@ -221,6 +223,11 @@ bool SMExtension::BindHLTVServer(IHLTVServer* server, char* error, size_t maxlen
 				return false;
 			};
 
+			if (sourcetv::trace::Enabled() && !track(m_TraceStartHook,
+				SH_ADD_HOOK(IDemoRecorder, StartRecording, &recorder, SH_MEMBER(this, &SMExtension::Handler_TraceStart), false),
+				"HLTV recording trace"))
+				return false;
+
 			return track(CHLTVServer::shookid_ReplyChallenge, SH_ADD_MANUALHOOK(CBaseServer_ReplyChallenge,
 					base, SH_MEMBER(this, &SMExtension::Handler_CHLTVServer_ReplyChallenge), false), "HLTV ReplyChallenge") &&
 #if SOURCE_ENGINE == SE_LEFT4DEAD2
@@ -243,8 +250,22 @@ bool SMExtension::BindHLTVServer(IHLTVServer* server, char* error, size_t maxlen
 		});
 }
 
+void SMExtension::Handler_TraceStart(const char*, bool)
+{
+	sourcetv::trace::Snapshot("record_request");
+	RETURN_META(MRES_IGNORED);
+}
+
+void SMExtension::OnCoreMapEnd()
+{
+	if (m_Lifecycle.IsActive())
+		sourcetv::trace::Snapshot("map_end");
+	sourcetv::trace::End();
+}
+
 void SMExtension::RepairHLTVServer(IHLTVServer* pIHLTVServer)
 {
+	sourcetv::trace::MasterReady();
 	CBaseServer* pServer = CBaseServer::FromIHLTVServer(pIHLTVServer);
 	if (auto* tables = pServer->m_StringTables()) {
 		auto* rules = static_cast<CNetworkStringTable*>(tables->FindTable("GameRulesCreation"));
@@ -266,6 +287,7 @@ void SMExtension::RepairHLTVServer(IHLTVServer* pIHLTVServer)
 	// CHLTVServer instance must copy property stringTableCRC from CGameServer instance
 	if (m_Lifecycle.IsActive() && g_pHLTVServer == pIHLTVServer)
 		pServer->stringTableCRC() = CBaseServer::FromIServer(g_pGameIServer)->stringTableCRC();
+	sourcetv::trace::Snapshot("after_repair");
 }
 
 void SMExtension::Handler_CHLTVDirector_SetHLTVServer(IHLTVServer* pIHLTVServer)
@@ -273,6 +295,8 @@ void SMExtension::Handler_CHLTVDirector_SetHLTVServer(IHLTVServer* pIHLTVServer)
 	if (!m_Lifecycle.IsActive())
 		RETURN_META(MRES_IGNORED);
 
+	if (!pIHLTVServer)
+		sourcetv::trace::End();
 	if (pIHLTVServer != g_pHLTVServer)
 		sourcetv::arms::ClearFrames();
 	if (!BindHLTVServer(pIHLTVServer, m_LifecycleError, sizeof(m_LifecycleError)))

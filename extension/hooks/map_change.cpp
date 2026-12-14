@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "extension.h"
+#include "hooks/table_trace.h"
 
 #include <am-string.h>
 #include <iserver.h>
@@ -64,6 +65,7 @@ void SMExtension::Handler_ChangeLevel(const char* map, const char* landmark)
 	if (!m_Lifecycle.IsActive() || !g_pGameIServer->IsActive() || !map || !*map)
 		RETURN_META(MRES_IGNORED);
 
+	sourcetv::trace::Snapshot("change_request");
 	const int spawnCount = g_pGameIServer->GetSpawnCount();
 	const float delay = ConfiguredDelay();
 	auto* broadcast = ActiveBroadcast();
@@ -90,6 +92,8 @@ void SMExtension::Handler_ChangeLevel(const char* map, const char* landmark)
 void SMExtension::OnMapChangeFrame(bool /*simulating*/)
 {
 	auto& extension = g_Extension;
+	if (extension.m_Lifecycle.IsActive())
+		sourcetv::trace::Frame();
 	if (!extension.m_MapChange)
 		return;
 

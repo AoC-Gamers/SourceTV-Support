@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Extracted from SourceTV-Support by Evgeniy Kazakov and contributors.
 #include "extension.h"
+#include "hooks/table_trace.h"
 #include "demo/demo_payload.h"
 #include "engine/demo_writer.h"
 #include "sdk/engine/hltvdemo.h"
@@ -35,6 +36,7 @@ static void LogRecordFailure(const char* record, demo::Result result)
 
 void SMExtension::Handler_CHLTVDemoRecorder_RecordStringTables()
 {
+	sourcetv::trace::Snapshot("record_tables");
 	CHLTVDemoRecorder* recorder = META_IFACEPTR(CHLTVDemoRecorder);
 	std::vector<byte> storage(DEMO_RECORD_BUFFER_SIZE);
 	bf_write buffer(storage.data(), storage.size());

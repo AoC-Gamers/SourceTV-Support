@@ -43,4 +43,8 @@ Cada informe está en inglés y sigue el formato del informe del fogonazo. Inclu
 | [SourceTV conserva la cámara de pie al incapacitarse un superviviente](incapacitated-survivor-camera.md) | Altura e inclinación medidas en DEV. El camarógrafo recupera ambas en una vista compartida. La vista libre queda pendiente de un ajuste del cliente. |
 | [SourceTV omite las transiciones temporales a tercera persona](temporary-third-person-camera.md) | Charger comparado en DEV, Tank probado con el director en laboratorio y monta del Jockey reportada con prueba controlada pendiente. |
 
+## En investigación
+
+[Tablas de SourceTV en dkr_m1_motel](vanilla-table-trace.md) · Ocho recargas en Coop DEV, cuatro con seguimiento de la limpieza de SourceTV. Sin reproducir la caída.
+
 [Funcionamiento de SourceTV](../README.md) · [Validación en SRCDS](../../testing/README.md)

@@ -10,6 +10,7 @@ project.sources += [
   'core/sdk_lifecycle.cpp',
   'hooks/detours.cpp',
   'hooks/map_change.cpp',
+  'hooks/table_trace.cpp',
   'hooks/runtime_hooks.cpp',
   'hooks/transmission.cpp',
   'hooks/survivor_arms.cpp',
