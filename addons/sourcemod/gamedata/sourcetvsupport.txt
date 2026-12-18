@@ -62,12 +62,6 @@
 		
 		"Signatures"
 		{
-			"build_number"
-			{
-				"library"	"engine"
-				"linux"		"@_Z12build_numberv"
-			}
-
 			"TE_DynamicLight"
 			{
 				"library"	"server"

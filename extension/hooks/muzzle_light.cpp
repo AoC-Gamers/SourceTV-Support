@@ -4,6 +4,7 @@
 
 #if defined(__linux__) && defined(__i386__) && SOURCE_ENGINE == SE_LEFT4DEAD2
 
+#include "engine/visual_bindings.h"
 #include <algorithm>
 #include <array>
 #include <basehandle.h>
@@ -20,7 +21,6 @@ using GetAttachment = bool (*)(CBaseEntity*, const char*, Vector&, QAngle&);
 using SendLight = void (*)(IRecipientFilter&, float, const Vector*, int, int, int, int, float, float, float);
 
 constexpr std::array shotguns{"pumpshotgun", "shotgun_chrome", "autoshotgun", "shotgun_spas"};
-constexpr int EngineBuild = 10097;
 
 IGameEventManager2* events = nullptr;
 ConVar* enabled = nullptr;
@@ -50,7 +50,7 @@ public:
 
 	void FireGameEvent(IGameEvent* event) override
 	{
-		if (!enabled->GetBool() || !g_pHLTVServer || !g_pHLTVServer->IsMasterProxy())
+		if (!enabled || !enabled->GetBool() || !g_pHLTVServer || !g_pHLTVServer->IsMasterProxy())
 			return;
 		const char* weaponName = event->GetString("weapon");
 		if (std::none_of(shotguns.begin(), shotguns.end(), [weaponName](const char* name) {
@@ -99,17 +99,6 @@ CON_COMMAND(sourcetv_muzzle_light_status, "Report experimental SourceTV muzzle l
 		enabled && enabled->GetBool(), sent, withoutMuzzle, lastShooter, lastOrigin.x, lastOrigin.y, lastOrigin.z);
 }
 
-void* Resolve(IGameConfig* config, const char* key, const char* library)
-{
-	void* address = nullptr;
-	const bool present = config->GetMemSig(key, &address);
-	if (!address) {
-		META_CONPRINTF("[STVS] " GAMEDATA_FILE ".txt Signatures \"%s\" [linux, %s]: %s; muzzle light disabled\n",
-			key, library, present ? "selector did not match" : "key missing");
-	}
-	return address;
-}
-
 } // namespace
 
 void Start()
@@ -122,27 +111,27 @@ void Start()
 			gameconfs->CloseGameConfigFile(config);
 		return;
 	}
-	auto buildNumber = reinterpret_cast<int (*)()>(Resolve(config, "build_number", "engine"));
-	getAttachment = reinterpret_cast<GetAttachment>(Resolve(config, "CBaseAnimating::GetAttachmentByName", "server"));
-	sendLight = reinterpret_cast<SendLight>(Resolve(config, "TE_DynamicLight", "server"));
+	auto* attachment = visual::Resolve(config, visual::Module::Server,
+		{"CBaseAnimating::GetAttachmentByName", "_ZN14CBaseAnimating13GetAttachmentEPKcR6VectorR6QAngle"});
+	auto* light = visual::Resolve(config, visual::Module::Server,
+		{"TE_DynamicLight", "_Z15TE_DynamicLightR16IRecipientFilterfPK6Vectoriiiifff"});
 	gameconfs->CloseGameConfigFile(config);
-	if (!buildNumber || !getAttachment || !sendLight)
+	if (!attachment || !light)
 		return;
-	if (buildNumber() != EngineBuild) {
-		META_CONPRINTF("[STVS] Muzzle light disabled: engine build %d, expected %d\n", buildNumber(), EngineBuild);
-		return;
-	}
 	sm_sendprop_info_t weapon{};
-	if (!gamehelpers->FindSendPropInfo("CTerrorPlayer", "m_hActiveWeapon", &weapon)) {
+	if (!gamehelpers->FindSendPropInfo("CTerrorPlayer", "m_hActiveWeapon", &weapon) ||
+		!weapon.prop || weapon.prop->GetType() != DPT_Int || !visual::ValidHandleOffset(weapon.actual_offset, 0)) {
 		META_CONPRINTF("[STVS] Muzzle light disabled: CTerrorPlayer::m_hActiveWeapon is unavailable\n");
 		return;
 	}
-	activeWeaponOffset = weapon.actual_offset;
 	auto* manager = static_cast<IGameEventManager2*>(g_SMAPI->GetEngineFactory()(INTERFACEVERSION_GAMEEVENTSMANAGER2, nullptr));
 	if (!manager || !manager->AddListener(&listener, "weapon_fire", true)) {
 		META_CONPRINTF("[STVS] Muzzle light disabled: weapon_fire is unavailable\n");
 		return;
 	}
+	getAttachment = reinterpret_cast<GetAttachment>(attachment);
+	sendLight = reinterpret_cast<SendLight>(light);
+	activeWeaponOffset = weapon.actual_offset;
 	events = manager;
 	static ConVar value("tv_muzzle_light", "0", FCVAR_NONE, "Send experimental shotgun lights to SourceTV");
 	enabled = &value;
@@ -159,6 +148,9 @@ void Stop()
 	g_pCVar->UnregisterConCommand(enabled);
 	events = nullptr;
 	enabled = nullptr;
+	getAttachment = nullptr;
+	sendLight = nullptr;
+	activeWeaponOffset = 0;
 }
 
 } // namespace sourcetv::muzzle_light
