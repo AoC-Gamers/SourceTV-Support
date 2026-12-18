@@ -4,11 +4,16 @@
 
 ### Añadido
 
-- **SourceTV.** `sourcetv_support.vpk` muestra los brazos de los ocho supervivientes en primera persona y sustituye a `sourcetv_survivor_arms.vpk`. La extensión activa la selección por defecto en Linux x86 con el motor 10097. Make genera y valida el VPK.
+- **SourceTV.** `sourcetv_support.vpk` muestra los brazos de los ocho supervivientes en primera persona y sustituye a `sourcetv_survivor_arms.vpk`. La extensión activa la selección por defecto en Linux x86 compatible. Make genera y valida el VPK.
 
-- **SourceTV.** Luz experimental en el cañón de las escopetas para Linux x86 con el motor 10097. Se activa con `tv_muzzle_light 1` y se prueba con un VPK separado.
+- **SourceTV.** Luz experimental en el cañón de las escopetas para Linux x86 compatible. Se activa con `tv_muzzle_light 1` y se prueba con un VPK separado.
 
 ### Cambiado
+
+- **SourceTV.** Survivor Arms y Muzzle Light comprueban por separado la
+  compatibilidad del motor al arrancar. Se retira la restricción por número
+  de compilación. Si falla una comprobación, la consola identifica la causa
+  y la transmisión continúa sin la función afectada.
 
 - **Distribución.** ZIP Linux y Windows para L4D2 x86 con la extensión, el VSP y
   los recursos de carga. El ZIP incluye el README del proyecto y se verifica

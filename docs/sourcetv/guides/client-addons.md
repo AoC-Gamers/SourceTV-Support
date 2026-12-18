@@ -6,7 +6,7 @@ El complemento principal añade los brazos de los ocho supervivientes a los mode
 
 ### Activar la implementación nativa
 
-En Linux x86 con el motor 10097, la selección de brazos está activa por defecto desde el primer mapa. `tv_survivor_arms 0` la desactiva. `sourcetv_survivor_arms_status` muestra los modelos procesados y las variantes empleadas al enviar frames de SourceTV.
+En servidores Linux x86 compatibles, la selección de brazos está activa por defecto desde el primer mapa. `tv_survivor_arms 0` la desactiva. `sourcetv_survivor_arms_status` muestra los modelos procesados y las variantes empleadas al enviar frames de SourceTV.
 
 La extensión guarda una copia del estado de cada modelo compatible al capturar el frame. Usa esa copia al serializar la transmisión para mantener la correspondencia con los frames retrasados. Los clientes conectados al puerto de juego reciben el estado original. Esta implementación se aplica a espectadores de SourceTV en vivo.
 
@@ -45,7 +45,7 @@ make build-vpk VPK=muzzle-light L4D2_DIR="/ruta/al/juego"
 make validate-vpk VPK=muzzle-light
 ```
 
-En Linux x86 con el motor 10097, `tv_muzzle_light 1` envía una luz temporal desde el cañón de las escopetas al bot maestro de SourceTV. El valor predeterminado es `0`. `sourcetv_muzzle_light_status` muestra la cantidad enviada, las escopetas sin punto de anclaje y la última posición usada.
+En servidores Linux x86 compatibles, `tv_muzzle_light 1` envía una luz temporal desde el cañón de las escopetas al bot maestro de SourceTV. El valor predeterminado es `0`. `sourcetv_muzzle_light_status` muestra la cantidad enviada, las escopetas sin punto de anclaje y la última posición usada.
 
 La instalación como addon ordinario cargó el paquete, pero el fogonazo original seguía apareciendo. En el perfil aislado se usó una copia del índice de recursos que daba prioridad a la textura del VPK. El cliente original leyó esa textura y dejó de proyectar el fogonazo desde la cámara. Ese reemplazo afecta todas las vistas de ese perfil.
 

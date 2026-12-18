@@ -44,11 +44,21 @@ la búsqueda.
 
 Si la extensión falla al resolver una firma obligatoria, se cancela la carga.
 
+### Compatibilidad de las funciones visuales
+
+En Linux x86, Survivor Arms y Muzzle Light se validan por separado al cargar
+la extensión, sin consultar el número de compilación. Cada dirección de
+`Signatures` debe coincidir con el símbolo esperado en el módulo cargado.
+La extensión comprueba que el segmento sea legible y ejecutable para las
+funciones, o legible y escribible para el gestor de snapshots.
+
+Si una comprobación falla, busca el diagnóstico `[STVS]` en la consola.
+Solo se omiten los comandos y la ConVar de la función afectada. La otra
+función y la transmisión siguen disponibles si cumplen sus propios requisitos.
+
 ### Brazos de supervivientes en SourceTV
 
-En Linux x86, la función opcional comprueba `build_number` y admite el motor
-`10097`. Las siguientes entradas se resuelven en `engine_srv.so` desde
-`Signatures` de `sourcetvsupport.txt`.
+Las siguientes entradas se resuelven en `engine_srv.so`.
 
 | Claves | Uso |
 | --- | --- |
@@ -57,15 +67,23 @@ En Linux x86, la función opcional comprueba `build_number` y admite el motor
 | `CFrameSnapshotManager::GetPackedEntity`, `g_FrameSnapshotManager` | Leen el paquete original al capturar el frame. |
 | `SendTable_Encode`, `SendTable_CalcDelta` | Generan una copia y verifican que difiera en la propiedad de los brazos. |
 
-La ABI incluye el argumento en `EAX` de `SV_DetermineUpdateType` y los campos
-de `CEntityWriteInfo`, `CClientFrame`, `CFrameSnapshot` y `PackedEntity`. También
-usa los sendprops `m_hViewModel`, `m_nModelIndex` y `m_nBody` de las clases de
-jugador y modelo del arma. Un fallo de esta configuración desactiva la selección
-de brazos y conserva las demás funciones de SourceTV-Support.
+Antes de instalar los tres hooks se comprueban instrucciones que usan el
+argumento en `EAX` de `SV_DetermineUpdateType` y determinados campos de
+`CEntityWriteInfo`, `CClientFrame`, `CFrameSnapshot` y `PackedEntity`.
+Si cambia el código generado, revisa la convención de llamada y los
+desplazamientos en [visual_compatibility.h](../../../extension/engine/visual_compatibility.h)
+antes de actualizar los patrones. Estas comprobaciones cubren parte de la ABI.
+
+Se validan los sendprops `m_hViewModel`, `m_nModelIndex` y `m_nBody`, incluido
+el proxy de este último. El desplazamiento de `m_hViewModel` se calcula
+sumando la base de la tabla y la posición del primer elemento.
 
 ### Luz experimental de escopetas
 
-La función opcional verifica `build_number` en Linux x86 y usa `m_hActiveWeapon` de `CTerrorPlayer`. Las firmas de `server_srv.so` son `CBaseAnimating::GetAttachmentByName`, que lee la posición del cañón, y `TE_DynamicLight`, que envía la luz al bot maestro de SourceTV. Un fallo de resolución desactiva la función y registra la clave en consola.
+La luz requiere un handle válido en `CTerrorPlayer::m_hActiveWeapon` y el
+registro del evento `weapon_fire`. Las firmas de `server_srv.so` son
+`CBaseAnimating::GetAttachmentByName`, que lee la posición del cañón, y
+`TE_DynamicLight`, que envía la luz al bot maestro de SourceTV.
 
 ### Otras dependencias sensibles
 
