@@ -26,6 +26,12 @@ mediante `NATIVE_CXXFLAGS`. Cada ejecución crea su propio directorio en
 mediante `make test-native-sanitized` con ASan y UBSan. Funciona sin SDK y
 los proveedores controlados se prueban por separado del motor.
 
+La prueba nativa `visual_compatibility` comprueba en Linux x86 la convención
+de llamada y los desplazamientos usados por Survivor Arms con secuencias
+compatibles, modificadas y truncadas. También cubre los offsets de handles
+de ambas funciones, incluida una tabla con base cero. La resolución de
+símbolos y los eventos requieren una prueba adicional con SRCDS.
+
 El [punto de entrada](../extension/extension.cpp) define la instancia y los
 bindings compartidos. El [ciclo de vida de los hooks](../extension/hooks/runtime_hooks.cpp)
 reúne las declaraciones de SourceHook y su registro. Los

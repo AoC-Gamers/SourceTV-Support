@@ -110,7 +110,7 @@ test:
 	$(PYTHON) -B -m unittest discover -s "$(ROOT_DIR)/tests/package"
 
 NATIVE_CXXFLAGS ?= -m32 -std=c++17 -Wall -Wextra
-NATIVE_TESTS := spectator_reply:.:spectator_reply engine_values:.:engine_values frame_retention:.:test-native demo_payload:.:demo_payload transmission_policy:.:transmission_policy runtime_lifecycle:.:runtime_lifecycle table_compare:.:table_compare
+NATIVE_TESTS := spectator_reply:.:spectator_reply engine_values:.:engine_values frame_retention:.:test-native demo_payload:.:demo_payload transmission_policy:.:transmission_policy runtime_lifecycle:.:runtime_lifecycle table_compare:.:table_compare visual_compatibility:.:visual_compatibility
 NATIVE_SANITIZER_FLAGS := -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie -no-pie
 
 .PHONY: test-native-sanitized

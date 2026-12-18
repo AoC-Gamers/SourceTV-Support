@@ -6,6 +6,7 @@ project = builder.LibraryProject('sourcetvsupport')
 project.sources += [
   'extension.cpp',
   'engine/bindings.cpp',
+  'engine/visual_bindings.cpp',
   'demo/demo_tables.cpp',
   'core/sdk_lifecycle.cpp',
   'hooks/detours.cpp',
