@@ -18,7 +18,7 @@ SourceTV has the weapon viewmodel and its animation. The missing piece is a way 
 
 ## Distribution limits
 
-Spectators need the VPK. The native selector targets Linux x86 engine build `10097` and live master broadcasts. A client fix from Valve could select the observed survivor's stock arm model when entering or switching SourceTV first-person view. That would avoid maintaining arm variants for each supported weapon model. [Build and installation](../guides/client-addons.md)
+Spectators need the VPK. The native selector checks the Linux x86 engine layout at startup and targets live master broadcasts. A client fix from Valve could select the observed survivor's stock arm model when entering or switching SourceTV first-person view. That would avoid maintaining arm variants for each supported weapon model. [Build and installation](../guides/client-addons.md)
 
 ## Test environment
 

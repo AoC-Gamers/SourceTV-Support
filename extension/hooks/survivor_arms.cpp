@@ -5,10 +5,12 @@
 #if defined(__linux__) && defined(__i386__)
 
 #include "engine/wrappers.h"
+#include "engine/visual_bindings.h"
 #include "survivor_models.generated.h"
 
 #include <CDetour/detours.h>
 #include <am-string.h>
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstring>
@@ -23,19 +25,9 @@ namespace sourcetv::arms {
 namespace {
 
 constexpr char ConfigName[] = GAMEDATA_FILE;
-constexpr int EngineBuild = 10097;
+using namespace sourcetv::visual;
 constexpr int SizeOfPack = 52;
-constexpr int PackData = 36;
-constexpr int PackBits = 40;
-constexpr int PackChangeList = 44;
-constexpr int SnapshotTick = 4;
-constexpr int FrameSnapshot = 280;
-constexpr int FromIndex = 20;
-constexpr int ToIndex = 24;
-constexpr int FromPack = 52;
-constexpr int ToPack = 56;
-constexpr int FromSnapshot = 316;
-constexpr int ToSnapshot = 320;
+static_assert(sizeof(CClientFrame) == FrameSnapshot + sizeof(void*));
 static_assert(sizeof(PackedEntity) == SizeOfPack);
 
 using Encode = bool (*)(const SendTable*, const void*, bf_write*, int,
@@ -192,27 +184,20 @@ DETOUR_DECL_STATIC7(WriteAllProps, void, const SendTable*, table, const void*, f
 }
 
 struct Detour {
-	const char* key;
+	Symbol symbol;
 	void* callback;
 	void** trampoline;
 	CDetour* hook = nullptr;
 };
 
 Detour detours[] = {
-	{ "CHLTVClient::SendSnapshot", GET_MEMBER_CALLBACK(SendTVSnapshot), GET_MEMBER_TRAMPOLINE(SendTVSnapshot) },
-	{ "SV_DetermineUpdateType", reinterpret_cast<void*>(&Determine), reinterpret_cast<void**>(&determineUpdate) },
-	{ "SendTable_WriteAllDeltaProps", GET_STATIC_CALLBACK(WriteAllProps), GET_STATIC_TRAMPOLINE(WriteAllProps) },
+	{ { "CHLTVClient::SendSnapshot", "_ZN11CHLTVClient12SendSnapshotEP12CClientFrame", Binding::SendSnapshot },
+		GET_MEMBER_CALLBACK(SendTVSnapshot), GET_MEMBER_TRAMPOLINE(SendTVSnapshot) },
+	{ { "SV_DetermineUpdateType", "_ZL22SV_DetermineUpdateTypeR16CEntityWriteInfo", Binding::DetermineUpdate },
+		reinterpret_cast<void*>(&Determine), reinterpret_cast<void**>(&determineUpdate) },
+	{ { "SendTable_WriteAllDeltaProps", "_Z28SendTable_WriteAllDeltaPropsPK9SendTablePKviS3_iiP8bf_write" },
+		GET_STATIC_CALLBACK(WriteAllProps), GET_STATIC_TRAMPOLINE(WriteAllProps) },
 };
-
-bool Lookup(IGameConfig* config, const char* key, void*& address)
-{
-	const bool present = config->GetMemSig(key, &address);
-	if (present && address)
-		return true;
-	META_CONPRINTF("[STVS] " GAMEDATA_FILE ".txt Signatures \"%s\" [linux, engine]: %s\n", key,
-		present ? "selector did not match; survivor arms disabled" : "key missing; survivor arms disabled");
-	return false;
-}
 
 bool FindProps()
 {
@@ -222,14 +207,24 @@ bool FindProps()
 		!gamehelpers->FindSendPropInfo("CTerrorViewModel", "m_nModelIndex", &weaponModel) ||
 		!gamehelpers->FindSendPropInfo("CTerrorViewModel", "m_nBody", &body))
 		return false;
+	if (!playerModel.prop || !weaponModel.prop || !body.prop || !playerViewmodel.prop ||
+		playerModel.prop->GetType() != DPT_Int || weaponModel.prop->GetType() != DPT_Int ||
+		!playerModel.actual_offset || !weaponModel.actual_offset ||
+		body.prop->GetType() != DPT_Int || !body.prop->GetProxyFn())
+		return false;
 	const auto* array = playerViewmodel.prop;
 	const SendProp* slot = nullptr;
 	if (array->GetType() == DPT_Array && array->GetNumElements() > 0)
 		slot = array->GetArrayProp();
-	else if (array->GetType() == DPT_DataTable && array->GetDataTable()->GetNumProps() > 0)
+	else if (array->GetType() == DPT_DataTable && array->GetDataTable() && array->GetDataTable()->GetNumProps() > 0)
 		slot = array->GetDataTable()->GetProp(0);
-	if (!slot || slot->GetType() != DPT_Int || body.prop->GetType() != DPT_Int || !body.prop->GetProxyFn())
+	if (!slot || slot->GetType() != DPT_Int)
 		return false;
+	if (!ValidHandleOffset(playerViewmodel.actual_offset, slot->GetOffset())) {
+		META_CONPRINTF("[STVS] Invalid m_hViewModel offset (table=%u, slot=%d)\n",
+			playerViewmodel.actual_offset, slot->GetOffset());
+		return false;
+	}
 	viewHandleOffset = playerViewmodel.actual_offset + slot->GetOffset();
 	bodyProp = body.prop;
 	return true;
@@ -320,9 +315,6 @@ CON_COMMAND(sourcetv_survivor_arms_status, "Report native survivor arms capture 
 void Start()
 {
 	static ConVar armsEnabled("tv_survivor_arms", "1", FCVAR_NONE, "Select survivor arms in the SourceTV stream");
-	enabled = &armsEnabled;
-	g_pCVar->RegisterConCommand(enabled);
-	g_pCVar->RegisterConCommand(&sourcetv_survivor_arms_status_command);
 	IGameConfig* config = nullptr;
 	char error[256]{};
 	if (!gameconfs->LoadGameConfigFile(ConfigName, &config, error, sizeof(error))) {
@@ -331,42 +323,46 @@ void Start()
 			gameconfs->CloseGameConfigFile(config);
 		return;
 	}
-	void *encoder = nullptr, *calculator = nullptr, *getter = nullptr;
-	void* buildNumber = nullptr;
-	bool ok = Lookup(config, "build_number", buildNumber);
-	if (ok) {
-		const int build = reinterpret_cast<int (*)()>(buildNumber)();
-		if (build != EngineBuild) {
-			META_CONPRINTF("[STVS] Survivor arms disabled: engine build %d, expected Linux x86 build %d\n", build, EngineBuild);
-			ok = false;
-		}
-	}
-	ok = ok && Lookup(config, "SendTable_Encode", encoder) && Lookup(config, "SendTable_CalcDelta", calculator) &&
-		Lookup(config, "CFrameSnapshotManager::GetPackedEntity", getter) && Lookup(config, "g_FrameSnapshotManager", snapshotManager);
-	if (ok && !FindProps()) {
-		META_CONPRINTF("[STVS] Survivor arms disabled: CTerrorPlayer/CTerrorViewModel sendprops unavailable\n");
-		ok = false;
-	}
-	for (auto& detour : detours) {
-		void* address = nullptr;
-		if (!ok || !Lookup(config, detour.key, address)) {
-			ok = false;
-			break;
-		}
-		detour.hook = CDetourManager::CreateDetour(detour.callback, detour.trampoline, address);
-		if (detour.hook)
-			detour.hook->EnableDetour();
-		if (!detour.hook || !detour.hook->IsEnabled()) {
-			META_CONPRINTF("[STVS] Survivor arms disabled: could not hook %s\n", detour.key);
-			ok = false;
-			break;
-		}
-	}
+	auto* encoder = Resolve(config, Module::Engine,
+		{"SendTable_Encode", "_Z16SendTable_EncodePK9SendTablePKvP8bf_writeiP10CUtlMemoryI20CSendProxyRecipientsiEb"});
+	auto* calculator = Resolve(config, Module::Engine,
+		{"SendTable_CalcDelta", "_Z19SendTable_CalcDeltaPK9SendTablePKviS3_iPiii"});
+	auto* getter = Resolve(config, Module::Engine,
+		{"CFrameSnapshotManager::GetPackedEntity", "_ZN21CFrameSnapshotManager15GetPackedEntityEP14CFrameSnapshoti"});
+	auto* manager = Resolve(config, Module::Engine,
+		{"g_FrameSnapshotManager", "_ZL22g_FrameSnapshotManager", Binding::Data});
+	std::array<void*, std::size(detours)> targets{};
+	for (std::size_t i = 0; i < targets.size(); ++i)
+		targets[i] = Resolve(config, Module::Engine, detours[i].symbol);
 	gameconfs->CloseGameConfigFile(config);
-	if (!ok) {
-		Stop();
+	if (!encoder || !calculator || !getter || !manager ||
+		std::find(targets.begin(), targets.end(), nullptr) != targets.end())
+		return;
+	if (!FindProps()) {
+		META_CONPRINTF("[STVS] Survivor arms disabled: incompatible CTerrorPlayer/CTerrorViewModel sendprops\n");
 		return;
 	}
+	for (std::size_t i = 0; i < targets.size(); ++i) {
+		auto& detour = detours[i];
+		detour.hook = CDetourManager::CreateDetour(detour.callback, detour.trampoline, targets[i]);
+		if (!detour.hook) {
+			META_CONPRINTF("[STVS] Survivor arms disabled: could not prepare %s\n", detour.symbol.key);
+			Stop();
+			return;
+		}
+	}
+	for (auto& detour : detours) {
+		detour.hook->EnableDetour();
+		if (!detour.hook->IsEnabled()) {
+			META_CONPRINTF("[STVS] Survivor arms disabled: could not enable %s\n", detour.symbol.key);
+			Stop();
+			return;
+		}
+	}
+	snapshotManager = manager;
+	enabled = &armsEnabled;
+	g_pCVar->RegisterConCommand(enabled);
+	g_pCVar->RegisterConCommand(&sourcetv_survivor_arms_status_command);
 	encode = reinterpret_cast<Encode>(encoder);
 	calcDelta = reinterpret_cast<CalcDelta>(calculator);
 	getPack = reinterpret_cast<GetPack>(getter);
@@ -387,6 +383,12 @@ void Stop()
 			it->hook = nullptr;
 		}
 	}
+	encode = nullptr;
+	calcDelta = nullptr;
+	getPack = nullptr;
+	snapshotManager = nullptr;
+	determineUpdate = nullptr;
+	bodyIndices.clear();
 	ClearFrames();
 	if (enabled) {
 		g_pCVar->UnregisterConCommand(&sourcetv_survivor_arms_status_command);
@@ -403,7 +405,7 @@ void ClearFrames()
 
 void Capture(CHLTVServer* server, CClientFrame* clientFrame)
 {
-	if (!bodyProp || !enabled->GetBool() || !clientFrame || !g_pHLTVServer || !g_pHLTVServer->IsMasterProxy() ||
+	if (!bodyProp || !enabled || !enabled->GetBool() || !clientFrame || !g_pHLTVServer || !g_pHLTVServer->IsMasterProxy() ||
 		server != CHLTVServer::FromBaseServer(CBaseServer::FromIHLTVServer(g_pHLTVServer)))
 		return;
 	const auto* snapshot = Read<CFrameSnapshot*>(clientFrame, FrameSnapshot);
